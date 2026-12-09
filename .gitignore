@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+wg_configs/
+vpn.db
+.env
+tools/_*.py
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/

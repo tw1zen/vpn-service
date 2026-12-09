@@ -1,0 +1,40 @@
+# VPN Service — docker-compose
+# Запуск: docker compose up -d
+# ВАЖНО: WireGuard в контейнере требует CAP_NET_ADMIN и /dev/net/tun.
+services:
+  vpn-api:
+    build: .
+    container_name: vpn-api
+    restart: unless-stopped
+    env_file: .env
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ./data:/data
+      - ./wireguard:/etc/wireguard
+    ports:
+      - "8000:8000/tcp"
+      - "51820:51820/udp"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  vpn-bot:
+    build: .
+    container_name: vpn-bot
+    restart: unless-stopped
+    env_file: .env
+    command: ["python", "-m", "app.bot"]
+    depends_on:
+      - vpn-api
+    volumes:
+      - ./data:/data
+      - ./wireguard:/etc/wireguard
+    profiles: ["bot"]   # запуск: docker compose --profile bot up -d

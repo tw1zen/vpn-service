@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPN Service</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>🔒 VPN Service</h1>
+  <nav id="nav">
+    <span id="who"></span>
+    <button id="logout" class="hidden">Выйти</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Экран входа -->
+  <section id="auth" class="card">
+    <h2>Вход</h2>
+    <form id="login-form">
+      <label>Email <input type="email" id="login-email" required></label>
+      <label>Пароль <input type="password" id="login-password" required></label>
+      <button type="submit">Войти</button>
+    </form>
+    <h3>или регистрация</h3>
+    <form id="register-form">
+      <label>Email <input type="email" id="reg-email" required></label>
+      <label>Пароль (мин. 6) <input type="password" id="reg-password" required minlength="6"></label>
+      <button type="submit">Создать аккаунт</button>
+    </form>
+    <p id="auth-error" class="error"></p>
+  </section>
+
+  <!-- Дашборд -->
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2>Мои VPN-конфиги</h2>
+      <div class="row">
+        <input id="peer-name" placeholder="Имя устройства (например, ноутбук)" maxlength="32">
+        <button id="create-peer">+ Новый конфиг</button>
+      </div>
+      <ul id="peers"></ul>
+    </div>
+
+    <aside class="card" id="admin-card" style="display:none">
+      <h2>Админ-панель</h2>
+      <p id="admin-stats"></p>
+      <h3>Пользователи</h3>
+      <ul id="admin-users"></ul>
+    </aside>
+  </section>
+
+  <!-- Модалка конфига -->
+  <dialog id="config-dialog">
+    <h2>Конфиг WireGuard</h2>
+    <pre id="config-text"></pre>
+    <div class="row">
+      <button id="copy-config">📋 Копировать</button>
+      <button id="download-config">⬇ Скачать .conf</button>
+      <button id="close-dialog">Закрыть</button>
+    </div>
+  </dialog>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
