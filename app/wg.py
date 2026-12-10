@@ -58,6 +58,7 @@ def ensure_server_keys() -> tuple:
         private_key = b64(priv)
         _write_server_conf(private_key, b64(pub))
 
+    private_key = norm_key(private_key)
     pub = curve25519.public_key(base64decode(private_key))
     return private_key, b64(pub)
 
@@ -66,6 +67,15 @@ def base64decode(s: str) -> bytes:
     import base64
     pad = "=" * (-len(s) % 4)
     return base64.b64decode(s + pad)
+
+
+def norm_key(s: str) -> str:
+    """Normalize a WireGuard key to standard base64 (44 chars, with padding)."""
+    if len(s) == 43:
+        return s + "="
+    if len(s) == 44:
+        return s
+    return s
 
 
 def _write_server_conf(private_key: str, public_key: str) -> None:
@@ -119,6 +129,9 @@ def create_peer(user_id: int, name: str) -> dict:
     peer_id = cur.lastrowid
     row = query_one("SELECT * FROM peers WHERE id=?", (peer_id,))
     peer = row_to_dict(row)
+    peer = {**peer,
+            "public_key": norm_key(peer["public_key"]),
+            "preshared_key": norm_key(peer["preshared_key"])}
     apply_peer_to_server(peer, server_public_key="")
     return peer
 
@@ -143,7 +156,7 @@ def remove_peer_from_server(peer: dict) -> None:
     if SIMULATE:
         return
     subprocess.run(["wg", "set", settings.wg_interface,
-                    "peer", peer["public_key"], "remove"], check=True)
+                    "peer", norm_key(peer["public_key"]), "remove"], check=True)
     _sync_server_conf_file()
 
 
@@ -170,8 +183,8 @@ def _sync_server_conf_file() -> None:
             "",
             f"# {peer['name']} (id={peer['id']})",
             "[Peer]",
-            f"PublicKey = {peer['public_key']}",
-            f"PresharedKey = {peer['preshared_key']}",
+            f"PublicKey = {norm_key(peer['public_key'])}",
+            f"PresharedKey = {norm_key(peer['preshared_key'])}",
             f"AllowedIPs = {peer['allowed_ips']}",
         ]
     _server_keys_path().write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -185,7 +198,7 @@ def render_client_config(peer: dict, server: Optional[dict] = None) -> str:
         server_pub = server["public_key"]
     else:
         endpoint = settings.wg_host
-        server_pub = b64(curve25519.public_key(base64decode(ensure_server_keys()[0])))
+        server_pub = norm_key(b64(curve25519.public_key(base64decode(ensure_server_keys()[0]))))
 
     server_ip = str(next(ipaddress.ip_network(settings.wg_subnet).hosts()))
     text = f"""# VPN Service - client config
@@ -201,7 +214,7 @@ AllowedIPs = 0.0.0.0/0, ::/0
 PersistentKeepalive = 25
 """
     if peer.get("preshared_key"):
-        text += f"PresharedKey = {peer['preshared_key']}\n"
+        text += f"PresharedKey = {norm_key(peer['preshared_key'])}\n"
     text += "\n"
     return text
 
