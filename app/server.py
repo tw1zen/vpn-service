@@ -1,3 +1,4 @@
+from typing import Optional
 # -*- coding: utf-8 -*-
 """Мини-HTTP-фреймворк поверх http.server — роутер, JSON, авторизация, CORS."""
 import json
@@ -38,7 +39,7 @@ class Request:
 
 
 class Response:
-    def __init__(self, body=None, status: int = 200, headers: dict | None = None) -> None:
+    def __init__(self, body=None, status: int = 200, headers: Optional[dict] = None) -> None:
         self.body = body
         self.status = status
         self.headers = headers or {}
@@ -48,7 +49,7 @@ class Response:
         return Response(data, status, {"Content-Type": "application/json; charset=utf-8"})
 
 
-_ROUTES: list[tuple[str, str, callable]] = []
+_ROUTES: list = []
 
 
 def route(method: str, path: str):
@@ -58,7 +59,7 @@ def route(method: str, path: str):
     return deco
 
 
-def _match(pattern: str, path: str) -> dict | None:
+def _match(pattern: str, path: str) -> Optional[dict]:
     """Сопоставление /api/users/{id} с /api/users/5 -> {'id': '5'}"""
     pp = [s for s in pattern.split("/") if s]
     xp = [s for s in path.split("/") if s]
@@ -84,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         log.info("%s %s", self.address_string(), fmt % args)
 
-    def _send(self, status: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
+    def _send(self, status: int, body: bytes, ctype: str, extra: Optional[dict] = None) -> None:
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
@@ -165,7 +166,7 @@ class HttpError(Exception):
         self.detail = detail
 
 
-def start_server(host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
+def start_server(host: Optional[str] = None, port: Optional[int] = None) -> ThreadingHTTPServer:
     from . import api as _api  # noqa: F401  — регистрирует роуты
     db.init_db()
     host = host if host is not None else settings.host
@@ -186,3 +187,4 @@ def run() -> None:
         pass
     finally:
         server.server_close()
+

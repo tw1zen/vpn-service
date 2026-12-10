@@ -49,8 +49,8 @@ class Settings:
         self.port: int = int(_env("VPN_PORT", "8000"))
 
     @property
-    def telegram_admins(self) -> set[int]:
-        out: set[int] = set()
+    def telegram_admins(self) -> set:
+        out: set = set()
         for chunk in self.telegram_admin_ids.split(","):
             chunk = chunk.strip()
             if chunk and chunk.isdigit():

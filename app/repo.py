@@ -52,7 +52,7 @@ def link_telegram(user_id: int, telegram_id: int) -> None:
             (telegram_id, time.time(), user_id))
 
 
-def list_users() -> list[dict]:
+def list_users() -> list:
     return [row_to_dict(r) for r in query("SELECT * FROM users ORDER BY id")]
 
 
@@ -63,7 +63,7 @@ def set_user_active(user_id: int, active: bool) -> None:
 
 # ---------- Пиры ----------
 
-def list_peers_for_user(user_id: int) -> list[dict]:
+def list_peers_for_user(user_id: int) -> list:
     return [row_to_dict(r) for r in query(
         "SELECT * FROM peers WHERE user_id=? ORDER BY id", (user_id,))]
 
@@ -122,7 +122,7 @@ def audit(user_id: Optional[int], action: str, detail: str = "", ip: str = "") -
             (user_id, action, detail, ip, time.time()))
 
 
-def list_audit(limit: int = 100) -> list[dict]:
+def list_audit(limit: int = 100) -> list:
     rows = query("SELECT * FROM audit_log ORDER BY id DESC LIMIT ?", (limit,))
     return [row_to_dict(r) for r in rows]
 

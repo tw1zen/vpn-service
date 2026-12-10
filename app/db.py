@@ -1,3 +1,4 @@
+from typing import Optional
 # -*- coding: utf-8 -*-
 """SQLite-хранилище. Модуль thread-safe, единое подключение на поток."""
 import json
@@ -108,11 +109,11 @@ def now() -> float:
     return time.time()
 
 
-def query(sql: str, params: tuple = ()) -> list[sqlite3.Row]:
+def query(sql: str, params: tuple = ()) -> list:
     return get_conn().execute(sql, params).fetchall()
 
 
-def query_one(sql: str, params: tuple = ()) -> sqlite3.Row | None:
+def query_one(sql: str, params: tuple = ()) -> Optional[object]:
     return get_conn().execute(sql, params).fetchone()
 
 
@@ -124,12 +125,14 @@ def execute(sql: str, params: tuple = ()) -> sqlite3.Cursor:
         return cur
 
 
-def executemany(sql: str, seq: list[tuple]) -> None:
+def executemany(sql: str, seq: list) -> None:
     with _write_lock:
         conn = get_conn()
         conn.executemany(sql, seq)
         conn.commit()
 
 
-def row_to_dict(row: sqlite3.Row) -> dict:
+def row_to_dict(row) -> dict:
     return {key: row[key] for key in row.keys()}
+
+

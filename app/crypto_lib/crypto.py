@@ -1,3 +1,4 @@
+from typing import Optional
 # -*- coding: utf-8 -*-
 """Криптография: JWT (HS256) и хэширование паролей — без внешних зависимостей."""
 import base64
@@ -29,7 +30,7 @@ def _hmac_sha256(key: bytes, message: bytes) -> bytes:
 _ITERATIONS = 200_000
 
 
-def hash_password(password: str, salt: bytes | None = None) -> str:
+def hash_password(password: str, salt: Optional[bytes] = None) -> str:
     """PBKDF2-HMAC-SHA256. Формат: pbkdf2$iterations$salt_b64$hash_b64"""
     salt = salt or os.urandom(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, _ITERATIONS)

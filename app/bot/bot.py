@@ -1,3 +1,4 @@
+from typing import Optional
 # -*- coding: utf-8 -*-
 """Telegram-бот VPN-сервиса. Работает через длинный polling или webhook.
 
@@ -90,7 +91,7 @@ async def poll_updates(token: str) -> None:
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-async def handle_command(from_id: int, text: str) -> str | None:
+async def handle_command(from_id: int, text: str) -> Optional[str]:
     if text.startswith("/start"):
         user = find_user_by_telegram(from_id)
         if user:

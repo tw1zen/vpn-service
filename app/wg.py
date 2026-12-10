@@ -1,3 +1,4 @@
+from typing import Optional
 # -*- coding: utf-8 -*-
 """WireGuard: генерация ключей, выдача IP, рендер конфигов, применение пиров на сервере.
 
@@ -30,7 +31,7 @@ def _server_keys_path() -> Path:
     return d / f"{settings.wg_interface}.conf"
 
 
-def generate_keypair() -> tuple[bytes, bytes]:
+def generate_keypair() -> tuple:
     priv = curve25519.generate_private_key()
     pub = curve25519.public_key(priv)
     return priv, pub
@@ -41,10 +42,10 @@ def b64(b: bytes) -> str:
     return base64.b64encode(b).decode().rstrip("=")
 
 
-def ensure_server_keys() -> tuple[str, str]:
+def ensure_server_keys() -> tuple:
     """Создаёт ключи сервера (если их нет) и сохраняет в wg-конфиг. Возвращает (private, public) в base64."""
     conf_path = _server_keys_path()
-    private_key: str | None = None
+    private_key: Optional[str] = None
     if conf_path.exists():
         text = conf_path.read_text(encoding="utf-8")
         for line in text.splitlines():
@@ -176,7 +177,7 @@ def _sync_server_conf_file() -> None:
     _server_keys_path().write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def render_client_config(peer: dict, server: dict | None = None) -> str:
+def render_client_config(peer: dict, server: Optional[dict] = None) -> str:
     """Собирает .conf для клиента (Amnezia/WireGuard-клиенты)."""
     if server:
         endpoint = server["endpoint"]
@@ -205,7 +206,7 @@ PersistentKeepalive = 25
     return text
 
 
-def wg_dump() -> list[dict]:
+def wg_dump() -> list:
     """Читает transfer данные из `wg show wg0 dump` (только production)."""
     if SIMULATE:
         return []
