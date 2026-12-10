@@ -39,7 +39,7 @@ def generate_keypair() -> tuple:
 
 def b64(b: bytes) -> str:
     import base64
-    return base64.b64encode(b).decode().rstrip("=")
+    return base64.b64encode(b).decode()
 
 
 def ensure_server_keys() -> tuple:
@@ -230,4 +230,5 @@ def wg_dump() -> list:
             "tx_bytes": int(tx),
         })
     return peers
+
 

@@ -79,4 +79,5 @@ def generate_psk() -> bytes:
 
 def base64_std(b: bytes) -> str:
     import base64
-    return base64.b64encode(b).decode().rstrip("=")
+    return base64.b64encode(b).decode()
+

@@ -92,10 +92,11 @@ class Curve25519Tests(unittest.TestCase):
     def test_base64_roundtrip(self):
         priv = curve25519.generate_private_key()
         b64 = curve25519.base64_std(priv)
-        self.assertFalse(b64.endswith("="))
+        self.assertEqual(len(b64), 44)
         restored = base64.b64decode(b64 + "=" * (-len(b64) % 4))
         self.assertEqual(restored, priv)
 
 
 if __name__ == "__main__":
     unittest.main()
+
