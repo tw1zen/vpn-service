@@ -96,7 +96,8 @@ else
     warn "WireGuard конфиг уже есть"
 fi
 
-chmod 640 /etc/wireguard/*.conf && chown root:vpnsvc /etc/wireguard/*.conf
+chmod 660 /etc/wireguard/*.conf && chown root:vpnsvc /etc/wireguard/*.conf
+chmod 770 /etc/wireguard && chown root:vpnsvc /etc/wireguard
 
 # ---------- sysctl ----------
 info "Включаю IP forwarding"
