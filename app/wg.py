@@ -129,9 +129,6 @@ def create_peer(user_id: int, name: str) -> dict:
     peer_id = cur.lastrowid
     row = query_one("SELECT * FROM peers WHERE id=?", (peer_id,))
     peer = row_to_dict(row)
-    peer = {**peer,
-            "public_key": norm_key(peer["public_key"]),
-            "preshared_key": norm_key(peer["preshared_key"])}
     apply_peer_to_server(peer, server_public_key="")
     return peer
 
@@ -140,6 +137,9 @@ def apply_peer_to_server(peer: dict, server_public_key: str = "") -> None:
     """Добавляет пира в активный WireGuard (wg set + синхронизация конфига)."""
     if SIMULATE:
         return
+    peer = {**peer,
+            "public_key": norm_key(peer["public_key"]),
+            "preshared_key": norm_key(peer["preshared_key"])}
     subprocess.run(
         ["wg", "set", settings.wg_interface,
          "peer", peer["public_key"],
